@@ -9,7 +9,7 @@ only genuinely-live work, honestly prioritized, and parks the rest in an
 explicit **Icebox** (see bottom) rather than leaving it masquerading as planned
 work.
 
-**Where things stand (2026-10-26):** a cross-developed Forth (kernel + `fc.py`)
+**Where things stand (2026-12-13):** a cross-developed Forth (kernel + `fc.py`)
 with ROM and all-RAM build profiles; a complete 13-chapter tutorial; ~20 demos;
 an interactive ITC-threading tutorial; FujiNet/clock live on real hardware; a
 Claude Code terminal over the Becker port; a disk library that reads DECB files
@@ -17,6 +17,8 @@ without Disk BASIC. Since October the sound side has grown to every chip the
 CoCo Zero carries: SN76489 (GameMaster) with a song player and VGM playback, the
 AY-3-8910 (CoCo PSG and Symphony-12), and the Orchestra-90, shown side by side
 in `src/sound-tour`. Every library is in `reference.html`. Released as **v1.2**.
+Other projects now build on coco as their platform, and it has been working well
+in that role; how to do that is the main thing still undocumented (#648).
 
 For per-issue detail, see `issues.jsonl` (statuses: `open`, `in-progress`,
 `done`, `icebox`, `closed`), browsable as `issues.html`. What to do next, in
@@ -28,7 +30,8 @@ this file is the shape of the work, that one is the queue.
 ## North star: on-device, self-hosting Forth (decided 2026-07-19)
 
 *This section previously described the direction as an open fork. It is not
-open. See #551, which is the epic.*
+open. See #551, which is the epic. It is the long-term direction, but low
+priority right now (2026-12-13) and not in the ranked queue.*
 
 **The CoCo compiles on itself.** The `COCO_RENOVATION.md` vision, *program the
 machine on the machine*: today everything is cross-compiled from a laptop via
@@ -55,6 +58,8 @@ building on its own terms.
 Goal: make what already exists excellent and reachable. This is the best
 return on effort right now — the project is good but hard to *experience*.
 
+- **648 (medium)**: guide to using coco from another project (paths, `lib/`
+  includes, recording the coco version a project was built against)
 - **409 (high)**: embed runnable **XRoar (WASM)** in the HTML docs (run demos
   in-browser while reading)
 - **467 (high)**: audit + bulletproof the shipped demos, now including the
@@ -63,10 +68,14 @@ return on effort right now — the project is good but hard to *experience*.
 - **577 (low)**: tutorial polish (example files out of sync with prose)
 - **537 (low)**: FujiNet Time screenshot for the gallery
 - **411 (low)**: bespoke tutorial artwork (owner: Paul)
+- **649 (low)**: boot animation draws the all-RAM staging area at the wrong address
+- **645 (low)**: hardware register reference: remaining gaps and source conflicts
+- **641 (low)**: `make clean` deletes the committed disk images
 
 Done: **410** (static site hosted, #547), **408** (demo appendix), **413**
 ("Working with Claude" guide), **412** (DSK build & distribution docs), **407**
-(tutorial flow audit), **637** (library reference complete).
+(tutorial flow audit), **637** (library reference complete), **643** and **644**
+(hardware register reference), **647** (docs cleanup).
 Left from #637: **638 (low)**, settle the 63 places where a source comment and
 `reference.html` describe a word differently.
 
@@ -151,9 +160,9 @@ Not rejected, just not committed: ideas with no concrete consumer or trigger.
 Kept here so the open list reflects *real* commitments. Pull any back the moment
 there's a reason to build it.
 
-- **Demos (22):** Snake (13), Drawing (14), Life (16), Starfield (17),
+- **Demos (21):** Snake (13), Drawing (14), Life (16), Starfield (17),
   Clock/stopwatch (18, superseded), Maze (19), Text adventure (20),
-  Sprite animation (21), Reaction game (23), Serial terminal (24),
+  Sprite animation (21), Reaction game (23),
   Joy to the World (38), Rocket (39), Hi-res font (40), Back to Bach (41),
   Electronic piano (42), Ready Aim Fire (44), Typing test (45),
   Music composer (46), Bouncing ball (47), Dice/Craps (48),
@@ -178,12 +187,14 @@ there's a reason to build it.
 
 ## Suggested next move
 
-The ranked queue is `roadmap.jsonl` (top of `issues.html`). The hardware
-checks (#635, #605) passed, so it starts with **409**, embedding runnable
-XRoar (WASM) so the docs go from "click a link and read" to "click a link and
-play": the highest-value item in Track 1, and independent of #551.
+The ranked queue is `roadmap.jsonl` (top of `issues.html`). It starts with
+**648**, the guide to building on coco from another project: small, and it
+serves how coco is used today. Then **409**, embedding runnable XRoar (WASM) so
+the docs go from "click a link and read" to "click a link and play": the
+highest-value item in Track 1, and independent of #551.
 
-The north star is settled (#551, on-device self-hosting). Its first spike is the
+The north star is settled (#551, on-device self-hosting) but low priority right
+now. When it comes up, its first spike is the
 postfix assembler's indexed-postbyte encoder, verified against lwasm. Track 3
 (#27, #26, #25) is the seed and can start whenever. See also
 `proposals/UMBILICAL_FORTH_PROPOSAL.md` (#552) for a cartridge-based host-to-

@@ -37,14 +37,16 @@ backlog look far heavier and more committed than it was. This version keeps
 only genuinely-live work, honestly prioritized, and parks the rest in an
 explicit <strong>Icebox</strong> (see bottom) rather than leaving it masquerading as planned
 work.</p>
-<p><strong>Where things stand (2026-10-26):</strong> a cross-developed Forth (kernel + <code>fc.py</code>)
+<p><strong>Where things stand (2026-12-13):</strong> a cross-developed Forth (kernel + <code>fc.py</code>)
 with ROM and all-RAM build profiles; a complete 13-chapter tutorial; ~20 demos;
 an interactive ITC-threading tutorial; FujiNet/clock live on real hardware; a
 Claude Code terminal over the Becker port; a disk library that reads DECB files
 without Disk BASIC. Since October the sound side has grown to every chip the
 CoCo Zero carries: SN76489 (GameMaster) with a song player and VGM playback, the
 AY-3-8910 (CoCo PSG and Symphony-12), and the Orchestra-90, shown side by side
-in <code>src/sound-tour</code>. Every library is in <code>reference.html</code>. Released as <strong>v1.2</strong>.</p>
+in <code>src/sound-tour</code>. Every library is in <code>reference.html</code>. Released as <strong>v1.2</strong>.
+Other projects now build on coco as their platform, and it has been working well
+in that role; how to do that is the main thing still undocumented (#648).</p>
 <p>For per-issue detail, see <code>issues.jsonl</code> (statuses: <code>open</code>, <code>in-progress</code>,
 <code>done</code>, <code>icebox</code>, <code>closed</code>), browsable as <code>issues.html</code>. What to do next, in
 order and with reasons, is <code>roadmap.jsonl</code> (shown at the top of <code>issues.html</code>):
@@ -52,7 +54,8 @@ this file is the shape of the work, that one is the queue.</p>
 <hr />
 <h2>North star: on-device, self-hosting Forth (decided 2026-07-19)</h2>
 <p><em>This section previously described the direction as an open fork. It is not
-open. See #551, which is the epic.</em></p>
+open. See #551, which is the epic. It is the long-term direction, but low
+priority right now (2026-12-13) and not in the ranked queue.</em></p>
 <p><strong>The CoCo compiles on itself.</strong> The <code>COCO_RENOVATION.md</code> vision, <em>program the
 machine on the machine</em>: today everything is cross-compiled from a laptop via
 <code>fc.py</code>, and the CoCo runs pre-compiled threads but cannot compile on itself.
@@ -73,6 +76,8 @@ building on its own terms.</p>
 <p>Goal: make what already exists excellent and reachable. This is the best
 return on effort right now — the project is good but hard to <em>experience</em>.</p>
 <ul>
+<li><strong>648 (medium)</strong>: guide to using coco from another project (paths, <code>lib/</code>
+includes, recording the coco version a project was built against)</li>
 <li><strong>409 (high)</strong>: embed runnable <strong>XRoar (WASM)</strong> in the HTML docs (run demos
 in-browser while reading)</li>
 <li><strong>467 (high)</strong>: audit + bulletproof the shipped demos, now including the
@@ -81,10 +86,14 @@ jukebox and the sound tour</li>
 <li><strong>577 (low)</strong>: tutorial polish (example files out of sync with prose)</li>
 <li><strong>537 (low)</strong>: FujiNet Time screenshot for the gallery</li>
 <li><strong>411 (low)</strong>: bespoke tutorial artwork (owner: Paul)</li>
+<li><strong>649 (low)</strong>: boot animation draws the all-RAM staging area at the wrong address</li>
+<li><strong>645 (low)</strong>: hardware register reference: remaining gaps and source conflicts</li>
+<li><strong>641 (low)</strong>: <code>make clean</code> deletes the committed disk images</li>
 </ul>
 <p>Done: <strong>410</strong> (static site hosted, #547), <strong>408</strong> (demo appendix), <strong>413</strong>
 (&quot;Working with Claude&quot; guide), <strong>412</strong> (DSK build &amp; distribution docs), <strong>407</strong>
-(tutorial flow audit), <strong>637</strong> (library reference complete).
+(tutorial flow audit), <strong>637</strong> (library reference complete), <strong>643</strong> and <strong>644</strong>
+(hardware register reference), <strong>647</strong> (docs cleanup).
 Left from #637: <strong>638 (low)</strong>, settle the 63 places where a source comment and
 <code>reference.html</code> describe a word differently.</p>
 <hr />
@@ -155,9 +164,9 @@ composite palettes.</li>
 Kept here so the open list reflects <em>real</em> commitments. Pull any back the moment
 there's a reason to build it.</p>
 <ul>
-<li><strong>Demos (22):</strong> Snake (13), Drawing (14), Life (16), Starfield (17),
+<li><strong>Demos (21):</strong> Snake (13), Drawing (14), Life (16), Starfield (17),
 Clock/stopwatch (18, superseded), Maze (19), Text adventure (20),
-Sprite animation (21), Reaction game (23), Serial terminal (24),
+Sprite animation (21), Reaction game (23),
 Joy to the World (38), Rocket (39), Hi-res font (40), Back to Bach (41),
 Electronic piano (42), Ready Aim Fire (44), Typing test (45),
 Music composer (46), Bouncing ball (47), Dice/Craps (48),
@@ -179,11 +188,13 @@ fallback or a clear message.</li>
 </ul>
 <hr />
 <h2>Suggested next move</h2>
-<p>The ranked queue is <code>roadmap.jsonl</code> (top of <code>issues.html</code>). The hardware
-checks (#635, #605) passed, so it starts with <strong>409</strong>, embedding runnable
-XRoar (WASM) so the docs go from &quot;click a link and read&quot; to &quot;click a link and
-play&quot;: the highest-value item in Track 1, and independent of #551.</p>
-<p>The north star is settled (#551, on-device self-hosting). Its first spike is the
+<p>The ranked queue is <code>roadmap.jsonl</code> (top of <code>issues.html</code>). It starts with
+<strong>648</strong>, the guide to building on coco from another project: small, and it
+serves how coco is used today. Then <strong>409</strong>, embedding runnable XRoar (WASM) so
+the docs go from &quot;click a link and read&quot; to &quot;click a link and play&quot;: the
+highest-value item in Track 1, and independent of #551.</p>
+<p>The north star is settled (#551, on-device self-hosting) but low priority right
+now. When it comes up, its first spike is the
 postfix assembler's indexed-postbyte encoder, verified against lwasm. Track 3
 (#27, #26, #25) is the seed and can start whenever. See also
 <code>proposals/UMBILICAL_FORTH_PROPOSAL.md</code> (#552) for a cartridge-based host-to-

@@ -142,6 +142,7 @@ Markdown working notes:
 
 - Issues are tracked in `issues.jsonl` at project root, NOT GitHub
 - **Create the issue BEFORE starting work** — never retroactively. Each distinct change (bug fix, kernel enhancement, new demo, CODE conversion) gets its own issue.
+- Exception: refreshing the roadmap or the tracker itself needs no issue. It IS the issues.
 - Issues must be tested before resolved, resolved before push
 
 ## Development Workflow
