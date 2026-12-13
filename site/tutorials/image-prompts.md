@@ -27,6 +27,19 @@ scene.
 
 ---
 
+## Chapter 0: About Forth
+
+| File | Type | Done |
+|------|------|------|
+| `chapter0-1.png` | opener | ✅ |
+
+**chapter0-1** (opener)
+CoCo character in an astronomer's coat, standing at a large vintage radio telescope
+dish, clipboard in hand, night sky behind. Small Forth code snippets float in the air
+around the dish.
+
+---
+
 ## Chapter 1 — Meet Your Stack
 
 | File | Type | Done |
@@ -272,6 +285,23 @@ it.
 | `chapter9-1.jpg` | opener | ✅ |
 | `chapter9-2.jpg` | aside | ✅ |
 | `chapter9-3.jpg` | small | ✅ |
+
+**chapter9-1** (opener)
+CoCo character standing beside a chalkboard showing the equation "6 × 7 = ?" with a
+large question mark where the answer should be. The character is holding a piece of
+chalk and looking at the stack (drawn as a column of blocks) where the number 42 is
+clearly visible on top. The character looks puzzled: the answer is right there on the
+stack, but the screen is empty.
+
+**chapter9-2** (aside)
+A pie cut into slices. "17 slices, 5 people: each gets 3, with 2 left over." The
+quotient (3) and remainder (2) sit on the stack as two separate values. Remainder is
+below, quotient is on top.
+
+**chapter9-3** (small)
+CoCo character holding a large digit card showing "42", triumphant expression, with
+smaller digit cards for "4" and "2" floating nearby. A stack diagram in the background
+shows the recursive calls neatly stacked.
 
 ---
 
