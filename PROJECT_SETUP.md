@@ -45,7 +45,7 @@ src/<name>/
 └── <name>.fs     → your Forth source (or whatever you set SRC to)
 ```
 
-The shared rules in [`make/demo.mk`](../make/demo.mk) handle:
+The shared rules in [`make/demo.mk`](make/demo.mk) handle:
 
 - building the kernel (if not already built)
 - running `fc.py` to combine kernel + app into a DECB binary
@@ -68,15 +68,15 @@ The kernel ships in two flavours. Pick the one that matches your needs:
 | Min RAM | 32K | 64K |
 | BASIC ROMs | live (`$A000+`) | paged out |
 | `BREAK` exits | cleanly to `OK` prompt | only halts (no clean exit) |
-| App code budget | ~10K (between kernel and font) | ~24K contiguous |
+| App code budget | ~10K with a font at `$5800`, ~18K without | ~24K contiguous |
 | Bootstrap | none — DECB exec → `START` | yes — `$0E00` stage+copy |
 
-**Use ROM mode** unless you specifically need >10K of contiguous code or
+**Use ROM mode** unless your code outgrows the budget above or you need
 the upper 32K of RAM. Most demos fit easily in ROM mode.
 
 **Use all-RAM** when:
-- Your app is bigger than ~10K (e.g. tetris, vdg-modes-cycling-everything)
-- You need RAM at `$8000+` for buffers/data (e.g. clock's double-buffering)
+- Your app is bigger than ~10K with a font loaded, or ~18K without one
+- You need RAM at `$8000+` for buffers/data
 - You're calling FujiNet/DriveWire from inside an all-RAM session and need
   `fujinet.fs`'s SAM TY toggling (see Edge Cases below)
 
@@ -98,7 +98,7 @@ These go above `include ../../make/demo.mk`:
 | `NAME` | (required) | Binary stem (`NAME.bin`) | Always |
 | `SRC` | `$(NAME).fs` | Top-level Forth source | Source file has a different name |
 | `EXTRA_DEPS` | empty | Extra prerequisites for `$(BIN)` | Source uses `INCLUDE lib/foo.fs`; list those libs so `make` rebuilds when they change |
-| `KERNEL_VARIANT` | (unset = ROM) | `allram` selects the all-RAM kernel | App needs >10K code or hi-RAM data |
+| `KERNEL_VARIANT` | (unset = ROM) | `allram` selects the all-RAM kernel | App outgrows ROM mode, or needs hi-RAM data |
 | `XROAR_RAM` | `32` (ROM) / `64` (allram) | RAM kB for XRoar `-ram` flag | Want to test on a 16K layout |
 | `XROAR_EXTRA` | `-kbd-translate` | Extra args appended to XRoar | NTSC artifacts (`-tv-input cmp-br`); cart ROM (`-cart-rom ...`) |
 
@@ -220,7 +220,8 @@ ROM mode + `INCLUDE ../../lib/bye.fs` + call `exit-basic` — JMPs to
 BASIC's cold start at `$A027`. Doesn't work in all-RAM mode (ROMs paged out).
 
 ### "My app code is over ~10K"
-Switch to all-RAM:
+If you don't load a font at `font-base`, you can keep going to about 18K
+(`src/jukebox` does). Past that, switch to all-RAM:
 ```make
 NAME           = bigapp
 KERNEL_VARIANT = allram
@@ -269,11 +270,6 @@ to SG4 modes — RG6 doesn't fit (kernel + 6K VRAM = no app room).
   fails; use `vram-base` directly instead, or hardcode `$0600 CONSTANT
   GVRAM` if you really want a per-app symbol.
 
-- **`EXIT` inside `IF`** — known fc.py compilation quirk. The
-  `IF ... EXIT THEN` pattern can mis-emit branch offsets in some cases.
-  Restructure as `IF ... THEN` with the body inside the `IF`, or
-  `IF ... ELSE THEN`.
-
 - **High-RAM data in ROM mode** — addresses `$8000–$DFFF` are BASIC
   ROM in ROM mode (writes silently dropped). Anything you previously had
   at `$8000`/`$9000`/`$A000` needs relocation. Use `font-base` /
@@ -288,5 +284,5 @@ to SG4 modes — RG6 doesn't fit (kernel + 6K VRAM = no app room).
   reference, boot sequence
 - [`tools/README.md`](tools/README.md) — fc.py compilation pipeline, ITC
   threading, inline `CODE` word syntax
-- [`../make/demo.mk`](../make/demo.mk) — the shared Makefile (canonical
+- [`make/demo.mk`](make/demo.mk) — the shared Makefile (canonical
   source for variable defaults)

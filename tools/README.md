@@ -307,6 +307,8 @@ python3 fc.py source.fs \
 | `--base` | from kernel map (`APP_BASE` symbol) | application load address |
 | `--hole` | *(none)* | reserved region (`addr,size`) — app binary skips this range |
 | `--stage-base` | auto | pin all-RAM kernel staging address |
+| `--cycles` | off | print estimated 6809 cycle costs for every word, kernel primitives included |
+| `--metrics-json` | *(none)* | write per-word bytes, minimum and maximum cycles, and notes to a JSON file |
 
 With `--kernel-bin`, the output contains the kernel and the app in a single
 DECB binary. fc.py auto-detects which kernel profile is in use:

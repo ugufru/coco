@@ -18,7 +18,7 @@ import socket
 import sys
 
 MAP_NOTE = (
-    "ROM-mode memory map: $0400-$05FF text screen, $2000-$2EAF kernel, "
+    "ROM-mode memory map: $0400-$05FF text screen, $2000-$2F82 kernel, "
     "$3000+ terminal program, data stack below $7E00, return stack below "
     "$8000, $8000-$DFFF BASIC ROMs, $FF00+ I/O. "
 )

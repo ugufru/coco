@@ -101,10 +101,9 @@ seed the on-device experience #551 is heading for. Prerequisites named in #551.
 - **22 (low)** — memory monitor / hex editor
 - **28 (low)** — breakpoint trap
 - **490 (low)** — `fc.py` vocabularies / word lists
-- **592 (medium, bug)**: `fc.py` should warn when a definition shadows a
-  kernel primitive or an earlier word. Its silent traps cost time in October
-  (parenthesised text inside strings is stripped as a comment, now noted in
-  CLAUDE.md).
+
+Done: **592** (`fc.py` warns when a definition shadows a kernel primitive or an
+earlier word).
 
 ---
 

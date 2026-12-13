@@ -63,7 +63,7 @@ automatically, links your app against it, and launches XRoar with a 32K CoCo.
 ├── Makefile      → 3 lines: NAME = ..., include ../../make/demo.mk
 └── &lt;name&gt;.fs     → your Forth source (or whatever you set SRC to)
 </code></pre>
-<p>The shared rules in <a href="../make/demo.mk"><code>make/demo.mk</code></a> handle:</p>
+<p>The shared rules in <a href="https://github.com/ugufru/coco/blob/main/make/demo.mk"><code>make/demo.mk</code></a> handle:</p>
 <ul>
 <li>building the kernel (if not already built)</li>
 <li>running <code>fc.py</code> to combine kernel + app into a DECB binary</li>
@@ -119,7 +119,7 @@ automatically, links your app against it, and launches XRoar with a 32K CoCo.
 </tr>
 <tr>
   <td>App code budget</td>
-  <td>~10K (between kernel and font)</td>
+  <td>~10K with a font at <code>$5800</code>, ~18K without</td>
   <td>~24K contiguous</td>
 </tr>
 <tr>
@@ -129,12 +129,12 @@ automatically, links your app against it, and launches XRoar with a 32K CoCo.
 </tr>
 </tbody>
 </table>
-<p><strong>Use ROM mode</strong> unless you specifically need &gt;10K of contiguous code or
+<p><strong>Use ROM mode</strong> unless your code outgrows the budget above or you need
 the upper 32K of RAM. Most demos fit easily in ROM mode.</p>
 <p><strong>Use all-RAM</strong> when:</p>
 <ul>
-<li>Your app is bigger than ~10K (e.g. tetris, vdg-modes-cycling-everything)</li>
-<li>You need RAM at <code>$8000+</code> for buffers/data (e.g. clock's double-buffering)</li>
+<li>Your app is bigger than ~10K with a font loaded, or ~18K without one</li>
+<li>You need RAM at <code>$8000+</code> for buffers/data</li>
 <li>You're calling FujiNet/DriveWire from inside an all-RAM session and need
 <code>fujinet.fs</code>'s SAM TY toggling (see Edge Cases below)</li>
 </ul>
@@ -177,7 +177,7 @@ problem.</p>
   <td><code>KERNEL_VARIANT</code></td>
   <td>(unset = ROM)</td>
   <td><code>allram</code> selects the all-RAM kernel</td>
-  <td>App needs &gt;10K code or hi-RAM data</td>
+  <td>App outgrows ROM mode, or needs hi-RAM data</td>
 </tr>
 <tr>
   <td><code>XROAR_RAM</code></td>
@@ -411,7 +411,8 @@ NTSC artifact colour.</p>
 <p>ROM mode + <code>INCLUDE ../../lib/bye.fs</code> + call <code>exit-basic</code> — JMPs to
 BASIC's cold start at <code>$A027</code>. Doesn't work in all-RAM mode (ROMs paged out).</p>
 <h3>&quot;My app code is over ~10K&quot;</h3>
-<p>Switch to all-RAM:</p>
+<p>If you don't load a font at <code>font-base</code>, you can keep going to about 18K
+(<code>src/jukebox</code> does). Past that, switch to all-RAM:</p>
 <pre><code class="language-make">NAME           = bigapp
 KERNEL_VARIANT = allram
 </code></pre>
@@ -451,11 +452,6 @@ the cart is always visible. No app-side change needed.</p>
 numeric literal, not another constant. So <code>vram-base CONSTANT GVRAM</code>
 fails; use <code>vram-base</code> directly instead, or hardcode <code>$0600 CONSTANT GVRAM</code> if you really want a per-app symbol.</p>
 </li>
-<li><p><strong><code>EXIT</code> inside <code>IF</code></strong> — known fc.py compilation quirk. The
-<code>IF ... EXIT THEN</code> pattern can mis-emit branch offsets in some cases.
-Restructure as <code>IF ... THEN</code> with the body inside the <code>IF</code>, or
-<code>IF ... ELSE THEN</code>.</p>
-</li>
 <li><p><strong>High-RAM data in ROM mode</strong> — addresses <code>$8000–$DFFF</code> are BASIC
 ROM in ROM mode (writes silently dropped). Anything you previously had
 at <code>$8000</code>/<code>$9000</code>/<code>$A000</code> needs relocation. Use <code>font-base</code> /
@@ -470,7 +466,7 @@ at <code>$8000</code>/<code>$9000</code>/<code>$A000</code> needs relocation. Us
 reference, boot sequence</li>
 <li><a href="https://github.com/ugufru/coco/blob/main/tools/README.md"><code>tools/README.md</code></a> — fc.py compilation pipeline, ITC
 threading, inline <code>CODE</code> word syntax</li>
-<li><a href="../make/demo.mk"><code>../make/demo.mk</code></a> — the shared Makefile (canonical
+<li><a href="https://github.com/ugufru/coco/blob/main/make/demo.mk"><code>make/demo.mk</code></a> — the shared Makefile (canonical
 source for variable defaults)</li>
 </ul>
 

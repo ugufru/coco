@@ -12,7 +12,7 @@ FC           = python3 ../../tools/fc.py
 XROAR_ROMS   = -bas ~/.xroar/roms/bas12.rom -extbas ~/.xroar/roms/extbas11.rom
 
 # KERNEL_VARIANT selects which kernel build to link against:
-#   (unset)  = ROM-mode kernel at $1000 (default, BASIC ROMs alive, fits 32K)
+#   (unset)  = ROM-mode kernel at $2000 (default, BASIC ROMs alive, fits 32K)
 #   allram   = all-RAM kernel at $E000 (requires 64K, BASIC ROMs paged out)
 KERNEL_VARIANT ?=
 ifeq ($(KERNEL_VARIANT),allram)

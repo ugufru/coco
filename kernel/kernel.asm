@@ -23,9 +23,9 @@
 ;;; load bytes directly to $E000 (still ROM at that point).  The solution:
 ;;;
 ;;;   1. lwasm assembles the kernel at ORG $E000 (final addresses).
-;;;   2. fc.py remaps the $E000 DECB record to $1000 (staging address).
-;;;   3. CLOADM loads the staged kernel to $1000 in low RAM.
-;;;   4. A bootstrap at $0E00 enables all-RAM mode, copies $1000→$E000,
+;;;   2. fc.py remaps the $E000 DECB record to a staging address ($0E2F by default).
+;;;   3. CLOADM loads the staged kernel to the staging address in low RAM.
+;;;   4. A bootstrap at $0E00 enables all-RAM mode, copies it to $E000,
 ;;;      then JMPs to START.
 ;;;
 ;;;   $0050         Kernel variables (44 bytes)
@@ -34,8 +34,8 @@
 ;;;   $8000–$DDFF   Runtime RAM (24K — variables, tables, buffers; not CLOADM-loadable)
 ;;;   $DE00         Data stack base (U, grows down)
 ;;;   $E000         Return stack init (S, grows down from $DFFF)
-;;;   $E000–$E4xx   Kernel code (~1.1K)
-;;;   $E4xx–$FEFF   Static data / kernel growth (~7K)
+;;;   $E000–$EF82   Kernel code and data (~3.9K)
+;;;   $EF83–$FEFF   Kernel growth (~3.9K)
 ;;;   $FF00–$FFFF   I/O + hardware vectors (always mapped)
 ;;;
 ;;; Note: CLOADM runs with ROM at $8000–$FEFF, so it can only load to
@@ -47,8 +47,8 @@
 ;;;   Record  DECB addr  Content
 ;;;   ------  ---------  -------
 ;;;   1       $0050      Kernel variables (44 bytes)
-;;;   2       $0E00      Bootstrap (~25 bytes)
-;;;   3       $1000      Staged kernel (~1.1K, remapped from $E000)
+;;;   2       $0E00      Bootstrap (47 bytes)
+;;;   3       $0E2F      Staged kernel (~3.9K, remapped from $E000)
 ;;;   4       $2000      Application (contiguous)
 ;;;   Exec    $0E00      Bootstrap entry point
 ;;;
@@ -100,7 +100,7 @@ NSCR    EQU     512             ; 32 cols × 16 rows
 ;;;     $0050-$007F   kernel direct-page vars
 ;;;     $0400-$05FF   text/SG VRAM (32x16, 512B)
 ;;;     $0600-$1DFF   RG6 VRAM reservation (6K, single buffer)
-;;;     $2000-$2DFF   kernel (ORG'd here, ~3.6K, room to grow to ~$2EFF)
+;;;     $2000-$2F82   kernel (ORG'd here, ~3.9K, 125 bytes free)
 ;;;     $3000-$57FF   app code + variables (~10K)
 ;;;     $5800-$59D7   font glyphs (font5x7 256B / font-art 472B)
 ;;;     $5A00-$7DFF   app heap / extra data (~9K)
@@ -113,14 +113,14 @@ NSCR    EQU     512             ; 32 cols × 16 rows
 ;;;     $0400-$05FF   text/SG VRAM
 ;;;     $0600-$1DFF   RG6 VRAM reservation (6K)
 ;;;     $0E00         bootstrap (enables all-RAM, copies kernel)
-;;;     $1000-$1EAF   staged kernel (CLOADM target)
+;;;     $0E2F-$1DB1   staged kernel (LOADM target)
 ;;;     $2000-$8FFF   app code + variables (24K of contiguous space)
 ;;;     $9000-$91D7   font glyphs (font-art 472B)
 ;;;     $9200-$DDFF   app heap / extra data
 ;;;     $DE00-$DFFF   data + return stacks (grow down)
-;;;     $E000-$EEAF   kernel (final location after copy)
+;;;     $E000-$EF82   kernel (final location after copy)
 ;;;     SAM in TY=1 (all-RAM); BASIC ROMs paged out.
-;;;     Required when an app needs >18K of contiguous code.
+;;;     For apps too big for ROM mode (~10K with a font, ~18K without).
 
         IFDEF   ALL_RAM
                 IFNDEF  KERNEL_ORG
@@ -175,13 +175,13 @@ TRIG_BASE       EQU     $7800           ; high in 32K RAM, below stacks
 ;;;   1. Mask interrupts (no IRQ/FIRQ during setup).
 ;;;   2. Enable all-RAM mode via SAM TY bit ($FFDF sets, $FFDE clears).
 ;;;      After this, $8000–$FEFF is writable RAM; BASIC ROMs are gone.
-;;;   3. Word-copy the staged kernel from $1000 to $8000.
+;;;   3. Word-copy the staged kernel from the staging area to $E000.
 ;;;      The copy uses LDD/STD (2 bytes per iteration) with BLO, which
 ;;;      handles odd kernel sizes safely (copies one extra byte at most).
 ;;;   4. JMP START to initialise hardware and enter the Forth application.
 ;;;
-;;; The bootstrap itself sits at $0E00, safely below the staged kernel
-;;; at $1000 and the application at $2000.
+;;; The bootstrap itself sits at $0E00, just below the staged kernel
+;;; ($0E2F by default) and the application at $2000.
 
         IFDEF   ALL_RAM
         ORG     $0E00
@@ -1682,7 +1682,7 @@ CODE_HALT
 ;;;   ROM mode    (default): jumped to directly by LOADM exec — kernel is
 ;;;                already at $2000, BASIC ROMs still alive at $8000+.
 ;;;   All-RAM mode:           jumped to by BOOTSTRAP after the staged
-;;;                kernel has been copied from $1000 to $E000, ROMs paged
+;;;                kernel has been copied from staging to $E000, ROMs paged
 ;;;                out via SAM TY, interrupts already masked.
 ;;;
 ;;; Sets up:

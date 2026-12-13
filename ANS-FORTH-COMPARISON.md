@@ -30,7 +30,7 @@ ANS-Forth source: `~/github/ANS-Forth` (`forth.asm`, GPL3+).
 
 |                | ANS-Forth                                                  | Bare Naked Forth                                          |
 |----------------|------------------------------------------------------------|----------------------------------------------------------|
-| Built-in words | 272 (in target dictionary)                                 | 81 primitives + 3 inline data words; rest in `lib/*.fs`  |
+| Built-in words | 272 (in target dictionary)                                 | 84 primitives + 3 inline data words; rest in `lib/*.fs`  |
 | Name flags     | IMMEDIATE, HIDDEN, NOINTERP, DOUBLE-TO, LOCAL-TO           | (Cross-compile time only)                                |
 | ANS sets       | CORE/-EXT, DOUBLE/-EXT, EXCEPTION/-EXT, LOCAL/-EXT, TOOLS (most -EXT), SEARCH/-EXT, STRING/-EXT | None formally; CORE-ish primitives only |
 | Notable absent | BLOCK, FACILITY, FILE, FLOATING, MEMORY, XCHAR             | EXCEPTION, LOCALS, SEARCH-ORDER, DOES>, pictured numeric I/O, BEGIN/WHILE/REPEAT |
@@ -50,8 +50,8 @@ ANS-Forth source: `~/github/ANS-Forth` (`forth.asm`, GPL3+).
 |                          | ANS-Forth                          | Bare Naked Forth                                                                 |
 |--------------------------|------------------------------------|---------------------------------------------------------------------------------|
 | Hardware-specific words  | None — pure CPU + I/O vectors      | VDG/SG, keyboard matrix, IRQ/VSYNC, SAM register, FujiNet, sound DAC, sprite/beam libs |
-| Memory profiles          | One; placeable in ROM              | Two: ROM mode ($2000) and all-RAM ($1000-staged → $E000 final)                  |
-| Tutorial / demos         | None                               | 13-chapter tutorial, ~10 demos (Tetris, Kaleidoscope, Rain, etc.)               |
+| Memory profiles          | One; placeable in ROM              | Two: ROM mode ($2000) and all-RAM ($0E2F-staged → $E000 final)                  |
+| Tutorial / demos         | None                               | 13-chapter tutorial, ~20 demos (Tetris, Kaleidoscope, Rain, etc.)               |
 | Build framework          | `GNUmakefile` (one rule)           | `make`, `make allram`, `make dsk` (decb), XRoar auto-launch, `fc.py --cycles`   |
 
 ## Engineering Process

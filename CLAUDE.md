@@ -199,11 +199,11 @@ Do not access, search, or modify files outside these paths. If a task appears to
 CoCo Renovation — on-device Forth development environment for the TRS-80 Color Computer.
 Primary doc: `COCO_RENOVATION.md`. Tech reference: `coco-guides/coco_technical_reference.pdf`.
 
-## Current State (2026-04-28)
+## Current State (2026-12-13)
 Tutorial series complete: Getting Started ch1–13, all demos, calculator.
 Kernel: 84 primitives + 3 inline data words (font-data, sprite-data, sin-data), parameterized for ROM mode (default) and all-RAM mode.
 ROM-mode kernel ORGs at $2000, no bootstrap, BREAK→BASIC OK via exit-basic.
-All 10 demos run in ROM mode on 32K (clock+fujinet-time need HDB-DOS-CC cart).
+All demos build in ROM mode on 32K (clock+fujinet-time need HDB-DOS-CC cart).
 fc.py: inline_constants(), FVAR_* EQU export, auto-detect ROM vs all-RAM,
 exposes build constants (font-base, vram-base, app-base, trig-base) as Forth
 literals. Lacks BEGIN/WHILE/REPEAT.
@@ -215,14 +215,14 @@ Names resolve against the whole program, not in order: a repeat name or a
 kernel primitive's name takes over every use. fc.py warns, naming both sites (#592).
 fc.py entry point: top-level `main` call required at end of .fs file.
 
-## Getting Started — Layout
-- `getting-started/style.css` — landscape format, max-width: 1100px
+## Tutorials: Layout
+- `tutorials/style.css`: landscape format, max-width: 1100px
 - Chapter opener uses CSS grid (2-col): illustration right (260px), label+title left, green bar spans full width at bottom
 - Mobile ≤640px reverts to flex-column with illustration full-width on top
 - Horizontal padding throughout: 64px
 
-## Getting Started — Adding Real Images to Illustration Placeholders
-Images live in `getting-started/images/`. To replace a placeholder `div.illustration`:
+## Tutorials: Adding Real Images to Illustration Placeholders
+Images live in each chapter's own `images/`; prompts are in `tutorials/image-prompts.md`. To replace a placeholder `div.illustration`:
 1. Container div: add `style="width:Xpx; height:auto; padding:0; border:none; background:none;"`
    - opener: ~220px, aside: ~220px, small: ~200px (all landscape images need more width than defaults)
 2. `<img>` tag: `style="width:100%; height:auto; display:block;"` + descriptive `alt` text
@@ -272,7 +272,7 @@ scroll off the top. Treat that as a hard budget.
 - Use them to draw straight into text VRAM at `$0400-$05FF` (32x16 bytes).
 - Screen bytes are T1 codes, NOT plain ASCII:
   `$60-$7E` -> AND $1F, `$40-$5F` unchanged, `$20-$3F` -> OR $40, space = $60.
-- Never poke the kernel (`$2000-$2EAF`), the terminal (`$3000+`) or the
+- Never poke the kernel (`$2000-$2F82`), the terminal (`$3000+`) or the
   stacks (below `$7E00` / `$8000`). It kills the link.
 - Never peek `$FF40-$FF4F`. Reading the Becker port breaks the link.
 
@@ -317,7 +317,7 @@ Byte layout is `1 C C C L3 L2 L1 L0`:
 - ROMs: `~/.xroar/roms/bas12.rom` + `~/.xroar/roms/extbas11.rom`
 - Run: `xroar -machine coco2bus -bas bas12.rom -extbas extbas11.rom -run build/combined.bin`
 
-## Memory Map (current, 2026-04-28)
+## Memory Map (checked against the build 2026-12-13)
 
 Two build profiles. ROM mode is the default; all-RAM is opt-in.
 
@@ -325,8 +325,8 @@ Two build profiles. ROM mode is the default; all-RAM is opt-in.
 - `$0050–$007F` — Kernel direct-page variables
 - `$0400–$05FF` — VDG text/SG VRAM
 - `$0600–$1DFF` — RG6 VRAM reservation (6 KB, kernel-reserved)
-- `$2000–$2EAF` — Kernel code (KERNEL_ORG, ~3.7 KB)
-- `$3000–$57FF` — App code + variables (APP_BASE, ~10 KB)
+- `$2000–$2F82`: Kernel code (KERNEL_ORG, ~3.9 KB, 125 B free below APP_BASE)
+- `$3000–$57FF`: App code + variables (APP_BASE, ~10 KB; ~18 KB if no font is loaded)
 - `$5800–$59D7` — Font glyphs (FONT_BASE)
 - `$5A00–$7DFF` — App heap / extra data (~9 KB)
 - `$7800` — TRIG_BASE (sin table, 91 B)
@@ -342,13 +342,13 @@ Two build profiles. ROM mode is the default; all-RAM is opt-in.
 - `$0400–$05FF` — VDG text VRAM
 - `$0600–$1DFF` — RG6 VRAM reservation
 - `$0E00` — Bootstrap (enables all-RAM via `STA $FFDF`, copies kernel)
-- `$1000–$1EAF` — Staged kernel (DECB load addr)
+- `$0E2F–$1DB1`: Staged kernel (DECB load addr; `--stage-base` pins it)
 - `$2000–$8FFF` — App code + vars (APP_BASE, 24 KB contiguous)
 - `$9000–$91D7` — Font glyphs (FONT_BASE)
 - `$86CC` — TRIG_BASE (sin table)
 - `$DE00` — Data stack
 - `$E000` — Return stack + kernel final location after copy
-- DECB exec = `BOOTSTRAP`, fc.py remaps `$E000+` records to `$1000` staging
+- DECB exec = `BOOTSTRAP`, fc.py remaps `$E000+` records to the staging area
 - Built by `make allram` — selects via `KERNEL_VARIANT=allram`
 
 ### Architecture

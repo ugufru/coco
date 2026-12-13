@@ -6,7 +6,7 @@ HELLO  = ../src/hello
 
 all: $(BUILD)/combined.bin
 
-# Default kernel build: ROM mode (kernel at $1000, BASIC ROMs alive).
+# Default kernel build: ROM mode (kernel at $2000, BASIC ROMs alive).
 # Targets a 32K machine (RSP_INIT=$8000, DSP_INIT=$7E00). Override on
 # the command line for 16K builds.
 $(BUILD)/kernel.bin: kernel.asm | $(BUILD)

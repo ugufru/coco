@@ -1,4 +1,4 @@
-# CoCo Forth Executor Kernel — Version 1.1
+# CoCo Forth Executor Kernel — Version 1.2
 
 A minimal ITC Forth executor kernel for the TRS-80 Color Computer 2, written
 in 6809 assembly. Assembled with `lwasm`, tested under XRoar.
@@ -283,8 +283,9 @@ Requires 64K×1 DRAM (4164 chips).  XRoar: use `-ram 64`.
 ## Memory map
 
 The kernel ships in two build profiles. ROM mode is the default; all-RAM
-mode is opt-in for apps that need >18K of contiguous code (`spacewarp`,
-larger demos, FujiNet apps).
+mode is opt-in for apps that outgrow it (`spacewarp`). In ROM mode an app has
+about 10K (`$3000–$57FF`) if it loads a font at `font-base`, and about 18K
+(up to the sine table at `$7800`) if it does not.
 
 | Profile | Build flag | RAM | Kernel | App base | BASIC ROMs |
 |---|---|---|---|---|---|
@@ -313,8 +314,8 @@ cleanly to the BASIC `OK` prompt via `exit-basic` (`JMP $A027`).
 $0050–$007F   kernel direct-page variables (44 bytes, $0050+ scratch)
 $0400–$05FF   VDG text/SG VRAM (32×16, 512B; default for alpha and SG modes)
 $0600–$1DFF   RG6 VRAM reservation (6K, 1 screen single-buffered)
-$2000–$2EAF   kernel (~3.7K, ORG'd here, room to grow to ~$2FFF)
-$3000–$57FF   app code + variables (~10K)
+$2000–$2F82   kernel (~3.9K, ORG'd here; 125 bytes free below the app)
+$3000–$57FF   app code + variables (~10K; more if no font is loaded)
 $5800–$59D7   font glyphs (font5x7 ~256B / font-art 472B at font-base)
 $5A00–$7DFF   app heap / extra data (~9K)
 $7E00         data stack base (U, grows down)
@@ -333,29 +334,30 @@ DECB record layout:
 ### All-RAM mode
 
 64K CoCo. Bootstrap at `$0E00` enables all-RAM (`STA $FFDF`) and copies
-the kernel from `$1000` to `$E000`. ROMs are paged out — `BREAK` cannot
+the kernel from its staging area (`$0E2F` by default) to `$E000`. ROMs are paged out — `BREAK` cannot
 return to BASIC; `bye` halts the CPU instead.
 
 ```
 $0050–$007F   kernel direct-page variables (44 bytes)
 $0400–$05FF   VDG text VRAM
 $0600–$1DFF   RG6 VRAM reservation (6K)
-$0E00         bootstrap (~25 bytes; dead after boot, overwritten by VRAM)
-$1000–$1EAF   staged kernel (CLOADM target; copied to $E000 at boot)
+$0E00         bootstrap (47 bytes; dead after boot, overwritten by VRAM)
+$0E2F–$1DB1   staged kernel (LOADM target; copied to $E000 at boot;
+              `--stage-base` pins it elsewhere)
 $2000–$8FFF   app code + variables (24K of contiguous space)
 $9000–$91D7   font glyphs at font-base (font-art 472B)
 $9200–$DDFF   app heap / extra data (~19K)
 $DE00         data stack base (U, grows down)
-$E000–$EEAF   kernel (~3.7K, final location after bootstrap copy)
-$EEB0–$FEFF   free RAM for kernel growth (~4.3K)
+$E000–$EF82   kernel (~3.9K, final location after bootstrap copy)
+$EF83–$FEFF   free RAM for kernel growth (~3.9K)
 $FF00–$FFFF   I/O registers + hardware vectors (always mapped)
 ```
 
 DECB record layout:
 | Record | Addr | Size | Content |
 |---|---|---|---|
-| 1 | `$0E00` | ~25B | bootstrap |
-| 2 | `$1000` | ~3.7K | staged kernel (remapped from $E000 by `fc.py`) |
+| 1 | `$0E00` | 47B | bootstrap |
+| 2 | `$0E2F` | ~3.9K | staged kernel (remapped from $E000 by `fc.py`) |
 | 3 | `$2000` | varies | application |
 | Exec | `$0E00` | — | bootstrap entry point |
 

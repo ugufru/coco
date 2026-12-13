@@ -47,7 +47,8 @@ The kernel ships in two build profiles:
 
 ROM mode is the default — apps run on a stock 32K CoCo, BREAK exits cleanly to
 the BASIC `OK` prompt, and there's no staging copy. All-RAM mode is opt-in for
-apps that need >18K of contiguous code.
+apps that outgrow it: ROM mode leaves about 10K for code with a font loaded,
+about 18K without one.
 
 No interactive REPL or on-device compiler. The host compiles; the CoCo executes.
 
@@ -128,7 +129,7 @@ xroar -machine coco2bus -ram 32 \
     -run myapp.bin
 ```
 
-For all-RAM apps (e.g. clock with FujiNet, or anything needing >18K of code),
+For all-RAM apps (anything too big for ROM mode),
 add `KERNEL_VARIANT=allram` to your demo Makefile and use `-ram 64` in XRoar.
 
 ### Load from Disk (DECB)

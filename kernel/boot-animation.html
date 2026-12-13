@@ -379,10 +379,10 @@
       </div>
 
       <!-- ─── ROM-mode-only regions ────────────────────────── -->
-      <!-- ROM-mode kernel ($2000-$2EAF) -->
+      <!-- ROM-mode kernel ($2000-$2F82) -->
       <div class="region mode-rom-only" id="kernel-rom"
            style="top:836px; height:60px; background:var(--kernel-rom); color:var(--kernel-text); z-index:2;">
-        <div class="label">Kernel<br><span style="font-size:10px">$2000-$2EAF (3.7K)</span></div>
+        <div class="label">Kernel<br><span style="font-size:10px">$2000-$2F82 (3.9K)</span></div>
       </div>
 
       <!-- ROM-mode app ($3000-$57FF) -->
@@ -428,7 +428,7 @@
       <div class="region mode-allram-only" id="bootstrap"
            style="top:966px; height:2px; background:var(--bootstrap);"></div>
 
-      <!-- Staged kernel ($1000-$1EAF, 3.7K) — DECB load address -->
+      <!-- Staged kernel ($1000-$1EAF, 3.9K) — DECB load address -->
       <div class="region mode-allram-only" id="staged"
            style="top:900px; height:60px; background:var(--kernel-staged); color:var(--kernel-text);">
         <div class="label" style="font-size:10px">Staged kernel<br>$1000-$1EAF</div>
@@ -468,10 +468,10 @@
         <div class="label" style="font-size:9px">Return stack ↓ S=$E000</div>
       </div>
 
-      <!-- All-RAM kernel final ($E000-$EDB0, 3.7K) — copied here from staging -->
+      <!-- All-RAM kernel final ($E000-$EF82, 3.9K) — copied here from staging -->
       <div class="region mode-allram-only" id="kernel-final"
            style="top:68px; height:60px; background:var(--kernel-final); color:var(--kernel-text); z-index:2;">
-        <div class="label">Kernel (final)<br><span style="font-size:10px">$E000-$EDB0 (3.7K)</span></div>
+        <div class="label">Kernel (final)<br><span style="font-size:10px">$E000-$EF82 (3.9K)</span></div>
       </div>
 
       <!-- All-RAM kernel static data ($EDB0-$FEFF, ~4.3K) -->
@@ -530,7 +530,7 @@
         lower 32K. LOADM can write anywhere from <code>$0000</code> up
         to <code>$7FFF</code> (BASIC ROMs cover <code>$8000+</code>):
         <br><br>
-        Kernel at <code>$2000</code> (~3.7K, includes baked-in
+        Kernel at <code>$2000</code> (~3.9K, includes baked-in
         font-data and sin-data tables),
         application + variables at <code>$3000-$7FFF</code> (up to
         ~20K available).
@@ -620,7 +620,7 @@
         <code class="asm">LDD ,X++ / STD ,Y++</code> word-copy loop<br>
         <code class="asm">CMPY #KERN_END / BLO</code><br>
         <br>
-        ~3.7 KB copied in ~960 iterations.
+        ~3.9 KB copied in ~1,990 iterations.
       </div>
     </div>
     <div class="step-box" id="ar-step4">
@@ -656,7 +656,7 @@
     <tr>
       <th>Record</th><th>Addr</th><th>Size</th><th>Content</th>
     </tr>
-    <tr id="rom-rec1"><td>1</td><td>$2000</td><td>~3.7 K</td><td>Kernel code (incl. baked-in font-data, sin-data)</td></tr>
+    <tr id="rom-rec1"><td>1</td><td>$2000</td><td>~3.9 K</td><td>Kernel code (incl. baked-in font-data, sin-data)</td></tr>
     <tr id="rom-rec2"><td>2</td><td>$3000</td><td>varies</td><td>Application + variables ($3000-$7FFF max)</td></tr>
     <tr id="rom-rec-exec"><td>Exec</td><td>$2000</td><td>&mdash;</td><td>START &mdash; the kernel itself</td></tr>
   </table>
@@ -670,7 +670,7 @@
     </tr>
     <tr id="ar-rec1"><td>1</td><td>$0050</td><td>~50 B</td><td>Kernel DP variables</td></tr>
     <tr id="ar-rec2"><td>2</td><td>$0E00</td><td>~30 B</td><td>Bootstrap</td></tr>
-    <tr id="ar-rec3"><td>3</td><td>$1000</td><td>~3.7 K</td><td>Staged kernel (remapped from $E000)</td></tr>
+    <tr id="ar-rec3"><td>3</td><td>$1000</td><td>~3.9 K</td><td>Staged kernel (remapped from $E000)</td></tr>
     <tr id="ar-rec4"><td>4</td><td>$2000</td><td>up to 24K</td><td>Application + variables ($2000-$7FFF max)</td></tr>
     <tr id="ar-rec-exec"><td>Exec</td><td>$0E00</td><td>&mdash;</td><td>Bootstrap entry</td></tr>
   </table>
