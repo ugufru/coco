@@ -130,7 +130,7 @@
   }
   .addr-label {
     position: absolute;
-    left: -54px;
+    left: 16px;
     font-size: 10px;
     color: var(--dim);
     transform: translateY(-50%);
@@ -139,7 +139,21 @@
   .memmap-wrap {
     position: relative;
     padding-left: 56px;
+    padding-right: 214px;   /* room for the side labels */
   }
+
+  /* ── Side labels: names for blocks too thin to hold text ── */
+  .side-layer {
+    position: absolute;
+    left: 278px;
+    top: 0;
+    width: 212px;
+    height: 1024px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .side-layer text { font-size: 10px; font-family: inherit; }
+  .side-layer line { stroke: #555; stroke-width: 1; }
 
   /* ── Copy arrow overlay (all-RAM only) ──────────────── */
   .copy-arrow {
@@ -283,7 +297,6 @@
     <div class="addr-label" style="top:1008px;">$0400</div>
     <div class="addr-label" style="top:1000px;">$0600</div>
     <div class="addr-label mode-allram-only" style="top:968px;">$0E00</div>
-    <div class="addr-label mode-allram-only" style="top:960px;">$1000</div>
     <div class="addr-label" style="top:896px;">$2000</div>
     <div class="addr-label mode-rom-only" style="top:832px;">$3000</div>
     <div class="addr-label mode-rom-only" style="top:672px;">$5800</div>
@@ -296,6 +309,8 @@
     <div class="addr-label mode-allram-only" style="top:136px;">$DE00</div>
     <div class="addr-label mode-allram-only" style="top:128px;">$E000</div>
     <div class="addr-label" style="top:4px;">$FF00</div>
+
+    <svg class="side-layer" id="side-layer"></svg>
 
     <div class="memmap">
       <!-- ─── Always visible (until all-RAM pages out ROM) ───── -->
@@ -325,21 +340,17 @@
       </div>
 
       <!-- I/O ($FF00-$FFFF) — always present -->
-      <div class="region visible" id="io"
-           style="top:0px; height:4px; background:var(--io); color:var(--io-text);">
-        <div class="label" style="font-size:9px">I/O</div>
-      </div>
+      <div class="region visible" id="io" data-side="I/O $FF00"
+           style="top:0px; height:4px; background:var(--io); color:var(--io-text);"></div>
 
       <!-- ─── BASIC + DECB ownership at boot (lives in lower 32K) ─── -->
       <!-- BASIC system DP + low vars ($0000-$01FF) — system pointers,
            input buffer, low working storage; BASIC's "page 0/1" zone -->
-      <div class="region visible" id="basic-dp"
-           style="top:1016px; height:8px; background:#2a3a4a; color:#9bd; z-index:1;">
-        <div class="label" style="font-size:9px">BASIC system vars / DP</div>
-      </div>
+      <div class="region visible" id="basic-dp" data-side="BASIC system vars / DP"
+           style="top:1016px; height:8px; background:#2a3a4a; color:#9bd; z-index:1;"></div>
 
       <!-- BASIC graphics vars + line input buffer ($0200-$03FF) -->
-      <div class="region visible" id="basic-vars"
+      <div class="region visible" id="basic-vars" data-side="BASIC graphics vars, line buffer"
            style="top:1008px; height:8px; background:#28384a;"></div>
 
       <!-- DECB disk system reserved ($0600-$0DFF) — file buffers, FATs -->
@@ -356,21 +367,17 @@
       </div>
 
       <!-- BASIC 6809 stack ($7E00-$7FFF, S grows down from top of RAM) -->
-      <div class="region visible" id="basic-stack"
-           style="top:512px; height:8px; background:#3a2a1a; color:#fc8; z-index:2;">
-        <div class="label" style="font-size:9px">BASIC stack ↓ S=$7FFF</div>
-      </div>
+      <div class="region visible" id="basic-stack" data-side="BASIC stack ↓ S=$7FFF"
+           style="top:512px; height:8px; background:#3a2a1a; color:#fc8; z-index:2;"></div>
 
       <!-- ─── Always-visible memory across modes ────────────── -->
       <!-- DP variables ($0050) — appears once kernel runs -->
-      <div class="region" id="vars"
+      <div class="region" id="vars" data-side="Kernel variables $0050"
            style="top:1020px; height:3px; background:var(--vars);"></div>
 
       <!-- VDG text VRAM ($0400-$05FF) — alive from BASIC boot through kernel handoff -->
-      <div class="region visible" id="text-vram"
-           style="top:1000px; height:8px; background:#3a2a3a; color:#daa;">
-        <div class="label" style="font-size:9px">VDG text VRAM</div>
-      </div>
+      <div class="region visible" id="text-vram" data-side="VDG text VRAM"
+           style="top:1000px; height:8px; background:#3a2a3a; color:#daa;"></div>
 
       <!-- RG6 VRAM ($0600-$1DFF) — appears after rg-init in either mode -->
       <div class="region" id="vram"
@@ -381,7 +388,7 @@
       <!-- ─── ROM-mode-only regions ────────────────────────── -->
       <!-- ROM-mode kernel ($2000-$2F82) -->
       <div class="region mode-rom-only" id="kernel-rom"
-           style="top:836px; height:60px; background:var(--kernel-rom); color:var(--kernel-text); z-index:2;">
+           style="top:834px; height:62px; background:var(--kernel-rom); color:var(--kernel-text); z-index:2;">
         <div class="label">Kernel<br><span style="font-size:10px">$2000-$2F82 (3.9K)</span></div>
       </div>
 
@@ -391,11 +398,9 @@
         <div class="label">Application + variables<br><span style="font-size:10px">$3000-$57FF (~10K)</span></div>
       </div>
 
-      <!-- ROM-mode font ($5800-$59D7, 470 B) -->
-      <div class="region mode-rom-only" id="font-rom"
-           style="top:666px; height:6px; background:var(--static); color:var(--static-text); z-index:2;">
-        <div class="label" style="font-size:9px">Font ($5800, 470B)</div>
-      </div>
+      <!-- ROM-mode font ($5800-$59D7, 472 B) -->
+      <div class="region mode-rom-only" id="font-rom" data-side="Font ($5800, 472B)"
+           style="top:666px; height:6px; background:var(--static); color:var(--static-text); z-index:2;"></div>
 
       <!-- ROM-mode app heap ($5A00-$77FF) — free for app data -->
       <div class="region mode-rom-only" id="heap-rom"
@@ -404,7 +409,7 @@
       </div>
 
       <!-- ROM-mode sin table ($7800-$785A, 91 B) -->
-      <div class="region mode-rom-only" id="sin-rom"
+      <div class="region mode-rom-only" id="sin-rom" data-side="Sine table ($7800, 91B)"
            style="top:543px; height:1px; background:#bca44a; z-index:2;"></div>
 
       <!-- Tail of heap below sin ($785B-$7CFF) -->
@@ -412,89 +417,88 @@
            style="top:524px; height:19px; background:#222a32;"></div>
 
       <!-- ROM-mode data stack zone ($7D00-$7DFF, ~256B below U init) -->
-      <div class="region mode-rom-only" id="stack-data-rom"
-           style="top:520px; height:4px; background:var(--stack); color:var(--stack-text); z-index:2;">
-        <div class="label" style="font-size:9px">Data stack ↓ U=$7E00</div>
-      </div>
+      <div class="region mode-rom-only" id="stack-data-rom" data-side="Data stack ↓ U=$7E00"
+           style="top:520px; height:4px; background:var(--stack); color:var(--stack-text); z-index:2;"></div>
 
       <!-- ROM-mode return stack zone ($7E00-$7FFF, between U and S) -->
-      <div class="region mode-rom-only" id="stack-return-rom"
-           style="top:512px; height:8px; background:#5a3a1a; color:#fcb; z-index:2;">
-        <div class="label" style="font-size:9px">Return stack ↓ S=$8000</div>
-      </div>
+      <div class="region mode-rom-only" id="stack-return-rom" data-side="Return stack ↓ S=$8000"
+           style="top:512px; height:8px; background:#5a3a1a; color:#fcb; z-index:2;"></div>
 
       <!-- ─── All-RAM-mode-only regions ────────────────────── -->
       <!-- Bootstrap ($0E00) -->
-      <div class="region mode-allram-only" id="bootstrap"
+      <div class="region mode-allram-only" id="bootstrap" data-side="Bootstrap ($0E00, 47B)"
            style="top:966px; height:2px; background:var(--bootstrap);"></div>
 
-      <!-- Staged kernel ($1000-$1EAF, 3.9K) — DECB load address -->
+      <!-- Staged kernel ($0E2F-$1DB1, 3.9K): DECB load address. fc.py packs it
+           right after the 47-byte bootstrap unless --stage-base pins it. -->
       <div class="region mode-allram-only" id="staged"
-           style="top:900px; height:60px; background:var(--kernel-staged); color:var(--kernel-text);">
-        <div class="label" style="font-size:10px">Staged kernel<br>$1000-$1EAF</div>
+           style="top:905px; height:61px; background:var(--kernel-staged); color:var(--kernel-text);">
+        <div class="label" style="font-size:10px">Staged kernel<br>$0E2F-$1DB1</div>
       </div>
 
-      <!-- All-RAM app ($2000-$7FFF, 24K — LOADM ceiling at $7FFF) -->
+      <!-- All-RAM app ($2000-$7DFF, 23.5K): stops below BASIC's stack, which
+           is in use while LOADM runs -->
       <div class="region mode-allram-only" id="app-allram"
-           style="top:512px; height:384px; background:var(--app); color:var(--app-text);">
-        <div class="label">Application + variables<br><span style="font-size:10px">$2000-$7FFF (24K)</span></div>
+           style="top:520px; height:376px; background:var(--app); color:var(--app-text);">
+        <div class="label">Application + variables<br><span style="font-size:10px">$2000-$7DFF (23.5K)</span></div>
       </div>
 
-      <!-- Runtime-RAM zone ($8000-$DCFF) — opens up after all-RAM page-out -->
+      <!-- Runtime RAM ($7E00-$DCFF): BASIC's old stack plus everything the
+           ROM page-out frees. In three pieces, around the sin table and font. -->
+      <div class="region mode-allram-only" id="runtime-low"
+           style="top:485px; height:35px; background:#1a2a1a; color:#4a6a4a;">
+        <div class="label" style="font-size:10px">Runtime RAM<br>$7E00-$86CB</div>
+      </div>
+      <div class="region mode-allram-only" id="runtime-mid"
+           style="top:448px; height:36px; background:#1a2a1a; color:#4a6a4a;">
+        <div class="label" style="font-size:10px">Runtime RAM<br>$8727-$8FFF</div>
+      </div>
       <div class="region mode-allram-only" id="runtime"
-           style="top:140px; height:372px; background:#1a2a1a; color:#4a6a4a; border-top:1px dashed #444;">
-        <div class="label">Runtime RAM<br><span style="font-size:10px">$8000-$DCFF (24K free)</span><br><span style="font-size:9px; color:#555;">opens up after ROM pages out;<br>not LOADM-loadable</span></div>
+           style="top:140px; height:302px; background:#1a2a1a; color:#4a6a4a;">
+        <div class="label">Runtime RAM<br><span style="font-size:10px">$91D8-$DCFF (~18.8K)</span><br><span style="font-size:9px; color:#6a8a6a;">opens up after ROM pages out;<br>not LOADM-loadable</span></div>
       </div>
 
       <!-- All-RAM sin table ($86CC-$8726, 91 B) — populated at runtime -->
-      <div class="region mode-allram-only" id="sin-allram"
+      <div class="region mode-allram-only" id="sin-allram" data-side="Sine table ($86CC, 91B)"
            style="top:484px; height:1px; background:#bca44a;"></div>
 
-      <!-- All-RAM font glyphs ($9000-$91D7, 470 B) — copied at runtime -->
-      <div class="region mode-allram-only" id="font-allram"
-           style="top:442px; height:6px; background:var(--static); color:var(--static-text);">
-        <div class="label" style="font-size:9px">Font ($9000, 470B)</div>
-      </div>
+      <!-- All-RAM font glyphs ($9000-$91D7, 472 B) — copied at runtime -->
+      <div class="region mode-allram-only" id="font-allram" data-side="Font ($9000, 472B)"
+           style="top:442px; height:6px; background:var(--static); color:var(--static-text);"></div>
 
       <!-- All-RAM data stack zone ($DD00-$DDFF, 256B below U=$DE00) -->
-      <div class="region mode-allram-only" id="stack-data-allram"
-           style="top:136px; height:4px; background:var(--stack); color:var(--stack-text);">
-        <div class="label" style="font-size:9px">Data stack ↓ U=$DE00</div>
-      </div>
+      <div class="region mode-allram-only" id="stack-data-allram" data-side="Data stack ↓ U=$DE00"
+           style="top:136px; height:4px; background:var(--stack); color:var(--stack-text);"></div>
 
       <!-- All-RAM return stack zone ($DE00-$DFFF, between U and S) -->
-      <div class="region mode-allram-only" id="stack-return-allram"
-           style="top:128px; height:8px; background:#5a3a1a; color:#fcb;">
-        <div class="label" style="font-size:9px">Return stack ↓ S=$E000</div>
-      </div>
+      <div class="region mode-allram-only" id="stack-return-allram" data-side="Return stack ↓ S=$E000"
+           style="top:128px; height:8px; background:#5a3a1a; color:#fcb;"></div>
 
       <!-- All-RAM kernel final ($E000-$EF82, 3.9K) — copied here from staging -->
       <div class="region mode-allram-only" id="kernel-final"
-           style="top:68px; height:60px; background:var(--kernel-final); color:var(--kernel-text); z-index:2;">
+           style="top:66px; height:62px; background:var(--kernel-final); color:var(--kernel-text); z-index:2;">
         <div class="label">Kernel (final)<br><span style="font-size:10px">$E000-$EF82 (3.9K)</span></div>
       </div>
 
-      <!-- All-RAM kernel static data ($EDB0-$FEFF, ~4.3K) -->
+      <!-- All-RAM free RAM above the kernel ($EF83-$FEFF, ~3.9K) -->
       <div class="region mode-allram-only" id="static-data"
-           style="top:4px; height:64px; background:var(--static); color:var(--static-text); z-index:0;">
-        <div class="label">Kernel static data<br><span style="font-size:10px">$EDB0-$FEFF (~4.3K)</span><br><span style="font-size:9px; color:#7a9a7a;">font-data, sin-data, sprite-data,<br>kernel buffers</span></div>
+           style="top:4px; height:62px; background:var(--static); color:var(--static-text); z-index:0;">
+        <div class="label">Free RAM above kernel<br><span style="font-size:10px">$EF83-$FEFF (~3.9K)</span><br><span style="font-size:9px; color:#7a9a7a;">KCODE words, kernel growth</span></div>
       </div>
     </div>
 
-    <!-- Copy arrow: $1000 (64px) → $E000 (896px), all-RAM only -->
-    <!-- Copy arrow: $1000 (bottom of arrow at top:960 in flipped layout)
-         → $E000 (top of arrow at top:128). Container at top:128, height
-         832 reaches down to pixel 960. Path runs from y=832 (source) to
-         y=0 (destination, where the arrowhead lands). -->
+    <!-- Copy arrow: $0E2F (top:967 in the flipped layout) up to $E000
+         (top:128). Container at top:128, height 839. Path runs from y=839
+         (source) to y=0 (destination, where the arrowhead lands). -->
     <div class="copy-arrow mode-allram-only" id="copy-arrow" style="top:128px;">
-      <svg viewBox="0 0 60 832" height="832">
+      <svg viewBox="0 0 60 839" height="839">
         <defs>
           <marker id="arrowhead" markerWidth="8" markerHeight="6"
                   refX="8" refY="3" orient="auto">
             <polygon points="0 0, 8 3, 0 6" fill="var(--copy-arrow)"/>
           </marker>
         </defs>
-        <path d="M 5,832 C 50,750 50,80 5,0"
+        <path d="M 5,839 C 50,757 50,80 5,0"
               fill="none" stroke="var(--copy-arrow)" stroke-width="2"
               stroke-dasharray="6,4" marker-end="url(#arrowhead)"/>
       </svg>
@@ -528,11 +532,12 @@
       <div class="step-body">
         XRoar (or BASIC at the prompt) loads the DECB binary into
         lower 32K. LOADM can write anywhere from <code>$0000</code> up
-        to <code>$7FFF</code> (BASIC ROMs cover <code>$8000+</code>):
+        to <code>$7DFF</code> (BASIC's stack is above that, its ROMs at
+        <code>$8000+</code>):
         <br><br>
         Kernel at <code>$2000</code> (~3.9K, includes baked-in
         font-data and sin-data tables),
-        application + variables at <code>$3000-$7FFF</code> (up to
+        application + variables at <code>$3000-$7DFF</code> (up to
         ~20K available).
         <br><br>
         No bootstrap, no staging, no copy — the kernel was assembled
@@ -578,14 +583,13 @@
       <div class="step-num">Step 1</div>
       <div class="step-title">LOADM stages everything in lower 32K</div>
       <div class="step-body">
-        LOADM reaches exactly to <code>$7FFF</code> (BASIC ROMs cover
-        <code>$8000+</code>), so <code>fc.py</code> remaps every record
+        LOADM can only write below <code>$8000</code> (BASIC ROMs cover the
+        rest), and BASIC's stack is in use at <code>$7E00-$7FFF</code>, so <code>fc.py</code> remaps every record
         at <code>$E000+</code> to a staging address in low RAM:
         <br><br>
-        DP vars at <code>$0050</code>,
         bootstrap at <code>$0E00</code>,
-        staged kernel at <code>$1000</code>,
-        application at <code>$2000-$7FFF</code> (24K).
+        staged kernel right behind it at <code>$0E2F</code>,
+        application at <code>$2000-$7DFF</code> (23.5K).
         <br><br>
         The kernel was assembled at <code>$E000</code>; it'll be
         copied to its real home in step&nbsp;3. Font glyphs at
@@ -611,11 +615,11 @@
     </div>
     <div class="step-box" id="ar-step3">
       <div class="step-num">Step 3</div>
-      <div class="step-title">Copy $1000 &rarr; $E000</div>
+      <div class="step-title">Copy $0E2F &rarr; $E000</div>
       <div class="step-body">
         Bootstrap copies the staged kernel to its final location:
         <br><br>
-        <code class="asm">LDX #$1000</code> &mdash; source<br>
+        <code class="asm">LDX #$0E2F</code> &mdash; source (patched by <code>fc.py</code>)<br>
         <code class="asm">LDY #$E000</code> &mdash; destination<br>
         <code class="asm">LDD ,X++ / STD ,Y++</code> word-copy loop<br>
         <code class="asm">CMPY #KERN_END / BLO</code><br>
@@ -657,8 +661,8 @@
       <th>Record</th><th>Addr</th><th>Size</th><th>Content</th>
     </tr>
     <tr id="rom-rec1"><td>1</td><td>$2000</td><td>~3.9 K</td><td>Kernel code (incl. baked-in font-data, sin-data)</td></tr>
-    <tr id="rom-rec2"><td>2</td><td>$3000</td><td>varies</td><td>Application + variables ($3000-$7FFF max)</td></tr>
-    <tr id="rom-rec-exec"><td>Exec</td><td>$2000</td><td>&mdash;</td><td>START &mdash; the kernel itself</td></tr>
+    <tr id="rom-rec2"><td>2</td><td>$3000</td><td>varies</td><td>Application + variables ($3000-$7DFF max)</td></tr>
+    <tr id="rom-rec-exec"><td>Exec</td><td>$2981</td><td>&mdash;</td><td>START, inside the kernel</td></tr>
   </table>
 </div>
 
@@ -668,10 +672,9 @@
     <tr>
       <th>Record</th><th>DECB addr</th><th>Size</th><th>Content</th>
     </tr>
-    <tr id="ar-rec1"><td>1</td><td>$0050</td><td>~50 B</td><td>Kernel DP variables</td></tr>
-    <tr id="ar-rec2"><td>2</td><td>$0E00</td><td>~30 B</td><td>Bootstrap</td></tr>
-    <tr id="ar-rec3"><td>3</td><td>$1000</td><td>~3.9 K</td><td>Staged kernel (remapped from $E000)</td></tr>
-    <tr id="ar-rec4"><td>4</td><td>$2000</td><td>up to 24K</td><td>Application + variables ($2000-$7FFF max)</td></tr>
+    <tr id="ar-rec1"><td>1</td><td>$0E00</td><td>47 B</td><td>Bootstrap</td></tr>
+    <tr id="ar-rec2"><td>2</td><td>$0E2F</td><td>~3.9 K</td><td>Staged kernel (remapped from $E000)</td></tr>
+    <tr id="ar-rec3"><td>3</td><td>$2000</td><td>up to 23.5K</td><td>Application + variables ($2000-$7DFF max)</td></tr>
     <tr id="ar-rec-exec"><td>Exec</td><td>$0E00</td><td>&mdash;</td><td>Bootstrap entry</td></tr>
   </table>
 </div>
@@ -741,8 +744,8 @@ const modes = {
       //    will jump to the bootstrap exec address next).
       () => {
         hide('basic-dp'); hide('basic-vars'); hide('decb-area'); hide('basic-program');
-        show('vars'); show('bootstrap'); show('staged'); show('app-allram');
-        for (const id of ['ar-rec1','ar-rec2','ar-rec3','ar-rec4'])
+        show('bootstrap'); show('staged'); show('app-allram');
+        for (const id of ['ar-rec1','ar-rec2','ar-rec3'])
           document.getElementById(id).classList.add('loaded');
       },
       // 2: bootstrap enables all-RAM — BASIC stack dies, ROM disappears,
@@ -750,10 +753,10 @@ const modes = {
       () => {
         hide('basic-stack');
         hide('rom-ecb'); hide('rom-cb'); hide('rom-cart'); hide('rom-upper');
-        show('runtime');
+        show('runtime-low'); show('runtime-mid'); show('runtime');
         document.getElementById('ar-rec-exec').classList.add('loaded');
       },
-      // 3: copy $1000 → $E000
+      // 3: copy $0E2F → $E000
       () => {
         document.getElementById('copy-arrow').classList.add('visible');
         show('kernel-final');
@@ -765,7 +768,7 @@ const modes = {
         document.getElementById('copy-arrow').classList.remove('visible');
         document.getElementById('kernel-final').style.boxShadow =
           '0 0 12px rgba(100,255,100,0.3)';
-        show('text-vram'); show('font-allram'); show('sin-allram');
+        show('vars'); show('font-allram'); show('sin-allram');
         show('stack-data-allram'); show('stack-return-allram'); show('vram');
         document.getElementById('bootstrap').style.opacity = '0';
         document.getElementById('staged').style.opacity = '0';
@@ -775,14 +778,14 @@ const modes = {
       () => {},
       () => {
         show('basic-dp'); show('basic-vars'); show('decb-area'); show('basic-program');
-        hide('vars'); hide('bootstrap'); hide('staged'); hide('app-allram');
-        for (const id of ['ar-rec1','ar-rec2','ar-rec3','ar-rec4'])
+        hide('bootstrap'); hide('staged'); hide('app-allram');
+        for (const id of ['ar-rec1','ar-rec2','ar-rec3'])
           document.getElementById(id).classList.remove('loaded');
       },
       () => {
         show('basic-stack');
         show('rom-ecb'); show('rom-cb'); show('rom-cart'); show('rom-upper');
-        hide('runtime');
+        hide('runtime-low'); hide('runtime-mid'); hide('runtime');
         document.getElementById('ar-rec-exec').classList.remove('loaded');
       },
       () => {
@@ -792,7 +795,8 @@ const modes = {
       },
       () => {
         document.getElementById('kernel-final').style.boxShadow = '';
-        hide('text-vram'); hide('font-allram'); hide('sin-allram');
+        document.getElementById('copy-arrow').classList.add('visible');
+        hide('vars'); hide('font-allram'); hide('sin-allram');
         hide('stack-data-allram'); hide('stack-return-allram'); hide('vram');
         document.getElementById('bootstrap').style.opacity = '';
         document.getElementById('staged').style.opacity = '0.35';
@@ -804,6 +808,50 @@ const modes = {
 
 let mode = 'rom';
 let current = 0;
+
+// ── Label layout ───────────────────────────────────────────────
+// Move sorted positions as little as possible so neighbours are at least
+// `gap` apart: labels that collide form a group centred on their targets.
+function spread(ys, gap) {
+  const groups = [];
+  ys.forEach((y, i) => {
+    groups.push({ sum: y - i * gap, n: 1 });
+    while (groups.length > 1) {
+      const b = groups[groups.length - 1], a = groups[groups.length - 2];
+      if (a.sum / a.n <= b.sum / b.n) break;
+      a.sum += b.sum; a.n += b.n; groups.pop();
+    }
+  });
+  const out = [];
+  for (const g of groups)
+    for (let k = 0; k < g.n; k++) out.push(g.sum / g.n + out.length * gap);
+  return out;
+}
+
+const wrongMode = el =>
+  el.classList.contains(mode === 'rom' ? 'mode-allram-only' : 'mode-rom-only');
+
+function layoutLabels() {
+  // Address labels, left of the map
+  const addrs = [...document.querySelectorAll('.addr-label')]
+    .filter(el => !wrongMode(el));
+  for (const el of addrs) el.dataset.y = el.dataset.y || parseFloat(el.style.top);
+  addrs.sort((a, b) => a.dataset.y - b.dataset.y);
+  spread(addrs.map(el => +el.dataset.y), 11)
+    .forEach((y, i) => { addrs[i].style.top = y + 'px'; });
+
+  // Side labels, right of the map, for visible blocks that have one
+  const items = [...document.querySelectorAll('.region[data-side]')]
+    .filter(el => el.classList.contains('visible') && el.style.opacity !== '0'
+                  && !wrongMode(el))
+    .map(el => ({ el, y: parseFloat(el.style.top) + parseFloat(el.style.height) / 2 }))
+    .sort((a, b) => a.y - b.y);
+  const ys = spread(items.map(it => it.y), 13);
+  document.getElementById('side-layer').innerHTML = items.map((it, i) =>
+    `<line x1="0" y1="${it.y}" x2="16" y2="${ys[i]}"/>` +
+    `<text x="20" y="${ys[i] + 3.5}" fill="${it.el.style.color || '#bbb'}">` +
+    `${it.el.dataset.side}</text>`).join('');
+}
 
 function activeMode() { return modes[mode]; }
 
@@ -818,6 +866,7 @@ function updateUI() {
     if (i === current) box.classList.add('active');
     else if (i < current) box.classList.add('done');
   }
+  layoutLabels();
 }
 
 function goTo(n) {

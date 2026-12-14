@@ -46,10 +46,9 @@
 ;;;
 ;;;   Record  DECB addr  Content
 ;;;   ------  ---------  -------
-;;;   1       $0050      Kernel variables (44 bytes)
-;;;   2       $0E00      Bootstrap (47 bytes)
-;;;   3       $0E2F      Staged kernel (~3.9K, remapped from $E000)
-;;;   4       $2000      Application (contiguous)
+;;;   1       $0E00      Bootstrap (47 bytes)
+;;;   2       $0E2F      Staged kernel (~3.9K, remapped from $E000)
+;;;   3       $2000      Application (contiguous)
 ;;;   Exec    $0E00      Bootstrap entry point
 ;;;
 ;;; ─── SAM all-RAM mode ─────────────────────────────────────────────────────
