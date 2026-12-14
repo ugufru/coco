@@ -40,6 +40,7 @@
       "title": "Guides",
       "pages": [
         { "source": "PROJECT_SETUP.md", "nav": "Project Setup" },
+        { "source": "kernel/boot-animation.html", "nav": "Boot Animation", "kind": "copy" },
         { "source": "CONTRIBUTING.md",  "nav": "Contributing" }
       ]
     },
