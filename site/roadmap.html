@@ -76,6 +76,8 @@ building on its own terms.</p>
 <p>Goal: make what already exists excellent and reachable. This is the best
 return on effort right now — the project is good but hard to <em>experience</em>.</p>
 <ul>
+<li><strong>411 (high)</strong>: bespoke tutorial artwork (owner: Paul); the brief is
+<code>tutorials/image-prompts.md</code></li>
 <li><strong>648 (medium)</strong>: guide to using coco from another project (paths, <code>lib/</code>
 includes, recording the coco version a project was built against)</li>
 <li><strong>409 (high)</strong>: embed runnable <strong>XRoar (WASM)</strong> in the HTML docs (run demos
@@ -85,15 +87,14 @@ jukebox and the sound tour</li>
 <li><strong>539</strong>: bespoke documentation publishing pipeline (markdown to servable HTML)</li>
 <li><strong>577 (low)</strong>: tutorial polish (example files out of sync with prose)</li>
 <li><strong>537 (low)</strong>: FujiNet Time screenshot for the gallery</li>
-<li><strong>411 (low)</strong>: bespoke tutorial artwork (owner: Paul)</li>
-<li><strong>649 (low)</strong>: boot animation draws the all-RAM staging area at the wrong address</li>
 <li><strong>645 (low)</strong>: hardware register reference: remaining gaps and source conflicts</li>
 <li><strong>641 (low)</strong>: <code>make clean</code> deletes the committed disk images</li>
 </ul>
 <p>Done: <strong>410</strong> (static site hosted, #547), <strong>408</strong> (demo appendix), <strong>413</strong>
 (&quot;Working with Claude&quot; guide), <strong>412</strong> (DSK build &amp; distribution docs), <strong>407</strong>
 (tutorial flow audit), <strong>637</strong> (library reference complete), <strong>643</strong> and <strong>644</strong>
-(hardware register reference), <strong>647</strong> (docs cleanup).
+(hardware register reference), <strong>647</strong> (docs cleanup), <strong>649</strong> (boot
+animation).
 Left from #637: <strong>638 (low)</strong>, settle the 63 places where a source comment and
 <code>reference.html</code> describe a word differently.</p>
 <hr />
@@ -113,11 +114,12 @@ sections (#635) and the jukebox keys (#605), passed on 2026-10-26.</p>
 <hr />
 <h2>Track 3 — Interactive / on-device tooling</h2>
 <p>Small, useful introspection words that are worth having on their own, and that
-seed the on-device experience #551 is heading for. Prerequisites named in #551.</p>
+seed the on-device experience #551 is heading for. Prerequisites named in #551.
+All low priority right now, like #551 itself (2026-12-13).</p>
 <ul>
-<li><strong>27</strong> — <code>WORDS</code> (word lister)</li>
-<li><strong>26</strong> — <code>.S</code> stack viewer</li>
-<li><strong>25</strong> — 6809 disassembler / <code>SEE</code></li>
+<li><strong>27 (low)</strong> — <code>WORDS</code> (word lister)</li>
+<li><strong>26 (low)</strong> — <code>.S</code> stack viewer</li>
+<li><strong>25 (low)</strong> — 6809 disassembler / <code>SEE</code></li>
 <li><strong>22 (low)</strong> — memory monitor / hex editor</li>
 <li><strong>28 (low)</strong> — breakpoint trap</li>
 <li><strong>490 (low)</strong> — <code>fc.py</code> vocabularies / word lists</li>
@@ -189,14 +191,15 @@ fallback or a clear message.</li>
 <hr />
 <h2>Suggested next move</h2>
 <p>The ranked queue is <code>roadmap.jsonl</code> (top of <code>issues.html</code>). It starts with
-<strong>648</strong>, the guide to building on coco from another project: small, and it
+<strong>411</strong>, bespoke artwork for the tutorial, which is Paul's and runs alongside the
+code work. Next is <strong>648</strong>, the guide to building on coco from another project: small, and it
 serves how coco is used today. Then <strong>409</strong>, embedding runnable XRoar (WASM) so
 the docs go from &quot;click a link and read&quot; to &quot;click a link and play&quot;: the
 highest-value item in Track 1, and independent of #551.</p>
 <p>The north star is settled (#551, on-device self-hosting) but low priority right
 now. When it comes up, its first spike is the
 postfix assembler's indexed-postbyte encoder, verified against lwasm. Track 3
-(#27, #26, #25) is the seed and can start whenever. See also
+(#27, #26, #25) is the seed, and low priority with it. See also
 <code>proposals/UMBILICAL_FORTH_PROPOSAL.md</code> (#552) for a cartridge-based host-to-
 target link that would give that spike an automated verification loop on real
 hardware.</p>

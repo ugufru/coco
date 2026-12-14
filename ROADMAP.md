@@ -58,6 +58,8 @@ building on its own terms.
 Goal: make what already exists excellent and reachable. This is the best
 return on effort right now — the project is good but hard to *experience*.
 
+- **411 (high)**: bespoke tutorial artwork (owner: Paul); the brief is
+  `tutorials/image-prompts.md`
 - **648 (medium)**: guide to using coco from another project (paths, `lib/`
   includes, recording the coco version a project was built against)
 - **409 (high)**: embed runnable **XRoar (WASM)** in the HTML docs (run demos
@@ -67,15 +69,14 @@ return on effort right now — the project is good but hard to *experience*.
 - **539**: bespoke documentation publishing pipeline (markdown to servable HTML)
 - **577 (low)**: tutorial polish (example files out of sync with prose)
 - **537 (low)**: FujiNet Time screenshot for the gallery
-- **411 (low)**: bespoke tutorial artwork (owner: Paul)
-- **649 (low)**: boot animation draws the all-RAM staging area at the wrong address
 - **645 (low)**: hardware register reference: remaining gaps and source conflicts
 - **641 (low)**: `make clean` deletes the committed disk images
 
 Done: **410** (static site hosted, #547), **408** (demo appendix), **413**
 ("Working with Claude" guide), **412** (DSK build & distribution docs), **407**
 (tutorial flow audit), **637** (library reference complete), **643** and **644**
-(hardware register reference), **647** (docs cleanup).
+(hardware register reference), **647** (docs cleanup), **649** (boot
+animation).
 Left from #637: **638 (low)**, settle the 63 places where a source comment and
 `reference.html` describe a word differently.
 
@@ -103,10 +104,11 @@ sections (#635) and the jukebox keys (#605), passed on 2026-10-26.
 
 Small, useful introspection words that are worth having on their own, and that
 seed the on-device experience #551 is heading for. Prerequisites named in #551.
+All low priority right now, like #551 itself (2026-12-13).
 
-- **27** — `WORDS` (word lister)
-- **26** — `.S` stack viewer
-- **25** — 6809 disassembler / `SEE`
+- **27 (low)** — `WORDS` (word lister)
+- **26 (low)** — `.S` stack viewer
+- **25 (low)** — 6809 disassembler / `SEE`
 - **22 (low)** — memory monitor / hex editor
 - **28 (low)** — breakpoint trap
 - **490 (low)** — `fc.py` vocabularies / word lists
@@ -188,7 +190,8 @@ there's a reason to build it.
 ## Suggested next move
 
 The ranked queue is `roadmap.jsonl` (top of `issues.html`). It starts with
-**648**, the guide to building on coco from another project: small, and it
+**411**, bespoke artwork for the tutorial, which is Paul's and runs alongside the
+code work. Next is **648**, the guide to building on coco from another project: small, and it
 serves how coco is used today. Then **409**, embedding runnable XRoar (WASM) so
 the docs go from "click a link and read" to "click a link and play": the
 highest-value item in Track 1, and independent of #551.
@@ -196,7 +199,7 @@ highest-value item in Track 1, and independent of #551.
 The north star is settled (#551, on-device self-hosting) but low priority right
 now. When it comes up, its first spike is the
 postfix assembler's indexed-postbyte encoder, verified against lwasm. Track 3
-(#27, #26, #25) is the seed and can start whenever. See also
+(#27, #26, #25) is the seed, and low priority with it. See also
 `proposals/UMBILICAL_FORTH_PROPOSAL.md` (#552) for a cartridge-based host-to-
 target link that would give that spike an automated verification loop on real
 hardware.
